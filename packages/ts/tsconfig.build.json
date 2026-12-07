@@ -1,0 +1,13 @@
+{
+  // Emits dist/ (ESM .js + .d.ts + source maps) from src/ only.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}

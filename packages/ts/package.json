@@ -1,0 +1,48 @@
+{
+  "name": "saucelabs-link-crawler",
+  "version": "3.0.0",
+  "description": "v300 — breadth-first link crawler that loads pages in a Sauce Labs browser (or locally), writes one JSONL file of links per page, and builds a page graph with a configurable depth",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "sauce-crawl": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "npm run typecheck",
+    "smoke": "npm run build && node dist/cli.js --help",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "crawl": "node src/cli.ts",
+    "crawl:fetch": "node src/cli.ts --target fetch",
+    "crawl:local": "node src/cli.ts --target local",
+    "crawl:sauce": "node src/cli.ts --target sauce",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "macos-keychain-env": "github:multistageharness/macos-keychain-env#4e4523be44acfc64854ff6c9b99042de29b67aa3",
+    "selenium-webdriver": "4.54.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/selenium-webdriver": "4.35.7",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
