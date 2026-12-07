@@ -1,76 +1,22 @@
 # saucelabs-page-links
 
-Breadth-first link crawler. It loads a site in a Sauce Labs browser (or locally, or with plain `fetch`), writes one JSONL file of links per page, and builds a page graph to a configurable depth.
+Breadth-first link crawler. It loads a site in a Sauce Labs browser (or locally, or with plain HTTP), writes one JSONL file of links per page, and builds a page graph to a configurable depth.
 
-The package lives in [`packages/ts`](packages/ts) (`saucelabs-link-crawler`, v3.0.0).
+The same tool is meant to be implemented in several languages. Each implementation lives in its own folder under `packages/` and is documented there.
 
-## Requirements
+## Packages
 
-- Node.js >= 22.18.0
-- For `--target sauce`: Sauce Labs credentials. `SAUCE_USERNAME` / `SAUCE_ACCESS_KEY` from the environment, else the macOS keychain (service `SAUCE_KEYCHAIN_SERVICE`, default `saucelabs`).
-
-## Quick start
-
-```bash
-cd packages/ts
-npm install
-npm run crawl -- --url https://example.com --depth 1 -v
-```
-
-## Targets
-
-| Target | Script | Description |
+| Language | Path | Status |
 |---|---|---|
-| `fetch` (default) | `npm run crawl:fetch` | No browser; HTTP fetch only |
-| `local` | `npm run crawl:local` | Chrome on this machine |
-| `sauce` | `npm run crawl:sauce` | Browser on Sauce Labs |
+| TypeScript | [`packages/ts`](packages/ts) | Available |
+| Python | `packages/py` | Planned |
+| Rust | `packages/rust` | Planned |
 
-## Options
+## Shared concepts
 
-| Flag | Env | Default | Meaning |
-|---|---|---|---|
-| `--url` | `CRAWL_URL` | `https://www.google.com/` | Start page |
-| `--depth` | `CRAWL_DEPTH` | `1` | Link hops from the start page; `0` = start page only |
-| `--max-pages` | `CRAWL_MAX_PAGES` | `25` | Cap on pages loaded per run |
-| `--scope` | `CRAWL_SCOPE` | `same-origin` | `same-origin`, `same-site` or `any` |
-| `--target` | `CRAWL_TARGET` | `fetch` | `sauce`, `local` or `fetch` |
-| `--out` | `CRAWL_OUT_DIR` | `./output` | Output root; one folder per run |
-| `--run-id` | | `<host>-<timestamp>` | Run folder name |
-| `--no-screenshots` | `CRAWL_SCREENSHOTS=0` | on | Skip full-page screenshots (sauce/local only) |
-| `--timeout` | `CRAWL_PAGE_TIMEOUT_MS` | `30000` | Per-page navigation timeout (ms) |
-| `--browser`, `--browser-version` | | `chrome`, `latest` | Browser to use |
-| `--platform` | | `Windows 11` | Sauce only |
-| `--region` | `SAUCE_REGION` | `us-west-1` | Sauce region |
-| `--build` | `BUILD_ID` | timestamp | Sauce build ID |
-| `-v` | | | Log every page crawled |
+- **Targets:** `sauce` (Sauce Labs browser), `local` (browser on this machine), `fetch` (no browser).
+- **Depth and scope:** `depth` is the number of link hops from the start page; scope limits which links are followed (`same-origin`, `same-site`, `any`).
+- **Output:** one folder per run containing `run.json`, `nodes.jsonl`, `edges.jsonl` and `pages/<pageId>.jsonl` as the source of truth, plus derived `graph.json`, `graph.dot`, `report.md` and `verification.json`.
+- **Credentials:** Sauce Labs credentials come from `SAUCE_USERNAME` / `SAUCE_ACCESS_KEY`, else the macOS keychain.
 
-## Output
-
-```
-<out>/<run-id>/
-  run.json  nodes.jsonl  edges.jsonl       source of truth
-  pages/<pageId>.jsonl                     links found on each page
-  screenshots/<pageId>.png
-  graph.json  graph.dot  report.md         derived
-  verification.json                        report <-> records proof
-```
-
-Re-check or regenerate an existing run:
-
-```bash
-node src/cli.ts verify <runDir>   # writes verification.json, exit 1 on issues
-node src/cli.ts report <runDir>   # re-render report.md, then verify
-```
-
-## Library use
-
-The public API is exported from `src/index.ts` (`crawl`, `renderReport`, `verifyRun`, `LinkGraph`, loaders, Sauce helpers).
-
-## Development
-
-```bash
-npm run build      # compile to dist/
-npm run typecheck
-npm test           # vitest
-npm run smoke      # build + --help
-```
+See each package's README for install, usage and options.
